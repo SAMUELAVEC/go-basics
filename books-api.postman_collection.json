@@ -1,0 +1,244 @@
+{
+  "info": {
+    "name": "Books API — Go + Echo + GORM",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "description": "Full CRUD collection for the Books API running at http://localhost:8080.\n\nMake sure the server is running with `go run main.go` before sending any requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": "Change this if your server is running on a different port"
+    }
+  ],
+  "item": [
+    {
+      "name": "📚 Books",
+      "item": [
+        {
+          "name": "Create a Book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"1984\",\n  \"author\": \"George Orwell\",\n  \"genre\": \"Dystopian\",\n  \"description\": \"A haunting vision of a totalitarian society where Big Brother watches everything.\",\n  \"published_year\": 1949\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": ["{{base_url}}"],
+              "path": ["books"]
+            },
+            "description": "Adds a new book to the library.\n\n**Required fields:** `title`, `author`\n**Optional fields:** `genre`, `description`, `published_year`\n\nReturns the full saved book object including the auto-generated `id`, `created_at`, and `updated_at`."
+          },
+          "response": [
+            {
+              "name": "201 Created — Book saved successfully",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"1984\",\n  \"author\": \"George Orwell\",\n  \"genre\": \"Dystopian\",\n  \"description\": \"A haunting vision of a totalitarian society.\",\n  \"published_year\": 1949\n}"
+                },
+                "url": { "raw": "{{base_url}}/books", "host": ["{{base_url}}"], "path": ["books"] }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 4,\n  \"title\": \"1984\",\n  \"author\": \"George Orwell\",\n  \"genre\": \"Dystopian\",\n  \"description\": \"A haunting vision of a totalitarian society where Big Brother watches everything.\",\n  \"published_year\": 1949,\n  \"created_at\": \"2026-04-29T18:30:00Z\",\n  \"updated_at\": \"2026-04-29T18:30:00Z\"\n}"
+            },
+            {
+              "name": "400 Bad Request — Missing required fields",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"genre\": \"Fiction\"\n}" },
+                "url": { "raw": "{{base_url}}/books", "host": ["{{base_url}}"], "path": ["books"] }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"title and author are both required\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": ["{{base_url}}"],
+              "path": ["books"]
+            },
+            "description": "Returns every book in the library, ordered by most recently added first.\n\nNo request body needed — just hit send."
+          },
+          "response": [
+            {
+              "name": "200 OK — List of books",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/books", "host": ["{{base_url}}"], "path": ["books"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 3,\n    \"title\": \"Dune\",\n    \"author\": \"Frank Herbert\",\n    \"genre\": \"Science Fiction\",\n    \"description\": \"An epic tale of politics, religion, and survival on a desert planet.\",\n    \"published_year\": 1965,\n    \"created_at\": \"2026-04-29T18:00:00Z\",\n    \"updated_at\": \"2026-04-29T18:00:00Z\"\n  },\n  {\n    \"id\": 2,\n    \"title\": \"Clean Code\",\n    \"author\": \"Robert C. Martin\",\n    \"genre\": \"Technology\",\n    \"description\": \"Practical advice on writing code that's easy to read and maintain.\",\n    \"published_year\": 2008,\n    \"created_at\": \"2026-04-29T18:00:00Z\",\n    \"updated_at\": \"2026-04-29T18:00:00Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Book by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books/1",
+              "host": ["{{base_url}}"],
+              "path": ["books", "1"]
+            },
+            "description": "Fetches a single book's full details using its ID.\n\nChange the `1` in the URL to whatever ID you want to look up.\n\nReturns 404 if no book with that ID exists."
+          },
+          "response": [
+            {
+              "name": "200 OK — Book found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/books/1", "host": ["{{base_url}}"], "path": ["books", "1"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 1,\n  \"title\": \"The Pragmatic Programmer\",\n  \"author\": \"Andrew Hunt & David Thomas\",\n  \"genre\": \"Technology\",\n  \"description\": \"A classic guide to writing better software and being a better developer.\",\n  \"published_year\": 1999,\n  \"created_at\": \"2026-04-29T18:00:00Z\",\n  \"updated_at\": \"2026-04-29T18:00:00Z\"\n}"
+            },
+            {
+              "name": "404 Not Found — No book with that ID",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/books/999", "host": ["{{base_url}}"], "path": ["books", "999"] }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"no book found with that ID\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update a Book",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"genre\": \"Classic Literature\",\n  \"description\": \"Updated description — a timeless developer's handbook.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/books/1",
+              "host": ["{{base_url}}"],
+              "path": ["books", "1"]
+            },
+            "description": "Updates one or more fields on an existing book.\n\n**Partial updates are supported** — only send the fields you want to change. Fields you leave out will keep their current values.\n\nChange the `1` in the URL to the ID of the book you want to edit."
+          },
+          "response": [
+            {
+              "name": "200 OK — Book updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"genre\": \"Classic Literature\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/books/1", "host": ["{{base_url}}"], "path": ["books", "1"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 1,\n  \"title\": \"The Pragmatic Programmer\",\n  \"author\": \"Andrew Hunt & David Thomas\",\n  \"genre\": \"Classic Literature\",\n  \"description\": \"Updated description — a timeless developer's handbook.\",\n  \"published_year\": 1999,\n  \"created_at\": \"2026-04-29T18:00:00Z\",\n  \"updated_at\": \"2026-04-29T18:35:00Z\"\n}"
+            },
+            {
+              "name": "404 Not Found — Nothing to update",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"genre\": \"Fiction\"\n}" },
+                "url": { "raw": "{{base_url}}/books/999", "host": ["{{base_url}}"], "path": ["books", "999"] }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"no book found with that ID — nothing to update\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete a Book",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books/1",
+              "host": ["{{base_url}}"],
+              "path": ["books", "1"]
+            },
+            "description": "Permanently removes a book from the database.\n\nChange the `1` in the URL to the ID of the book you want to delete.\n\nReturns **204 No Content** on success (no body — the book is gone).\nReturns **404** if the book doesn't exist."
+          },
+          "response": [
+            {
+              "name": "204 No Content — Book deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": { "raw": "{{base_url}}/books/1", "host": ["{{base_url}}"], "path": ["books", "1"] }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "body": ""
+            },
+            {
+              "name": "404 Not Found — Nothing to delete",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": { "raw": "{{base_url}}/books/999", "host": ["{{base_url}}"], "path": ["books", "999"] }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"no book found with that ID — nothing to delete\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
